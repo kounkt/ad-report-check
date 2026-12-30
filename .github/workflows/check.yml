@@ -1,0 +1,21 @@
+name: check
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pytest
+      - run: pytest -q
+      - name: 見本の点検（直す所が5件在るので、終了コード1が正しい）
+        run: |
+          code=0
+          python adcheck.py --ads sample/ads.csv --orders sample/orders.csv --stops sample/stops.csv --today 2026-12-28 --demo --out report.html || code=$?
+          test "$code" = 1
